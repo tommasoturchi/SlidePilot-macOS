@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		2D0A7E5A000000000000003B /* beamer-stack.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A000000000000003A /* beamer-stack.pdf */; };
+		2D0A7E5A0000000000000038 /* NotesEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A0000000000000037 /* NotesEditorTests.swift */; };
+		2D0A7E5A0000000000000036 /* NotesDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A0000000000000035 /* NotesDocumentTests.swift */; };
 		2D0A7E5A0000000000000034 /* NavigationKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A0000000000000033 /* NavigationKeyTests.swift */; };
 		2D0A7E5A0000000000000002 /* SlideMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A0000000000000001 /* SlideMap.swift */; };
 		2D0A7E5A0000000000000004 /* SlideNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A0000000000000003 /* SlideNavigation.swift */; };
@@ -154,6 +156,8 @@
 /* Begin PBXFileReference section */
 		2D0A7E5A0000000000000039 /* beamer-stack.tex */ = {isa = PBXFileReference; lastKnownFileType = text; path = beamer-stack.tex; sourceTree = "<group>"; };
 		2D0A7E5A000000000000003A /* beamer-stack.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = beamer-stack.pdf; sourceTree = "<group>"; };
+		2D0A7E5A0000000000000037 /* NotesEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesEditorTests.swift; sourceTree = "<group>"; };
+		2D0A7E5A0000000000000035 /* NotesDocumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesDocumentTests.swift; sourceTree = "<group>"; };
 		2D0A7E5A0000000000000033 /* NavigationKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationKeyTests.swift; sourceTree = "<group>"; };
 		2D0A7E5A0000000000000001 /* SlideMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideMap.swift; sourceTree = "<group>"; };
 		2D0A7E5A0000000000000003 /* SlideNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideNavigation.swift; sourceTree = "<group>"; };
@@ -532,6 +536,8 @@
 				2D0A7E5A0000000000000019 /* PageLabelTests.swift */,
 				2D0A7E5A000000000000001B /* SlideMapControllerTests.swift */,
 				2D0A7E5A0000000000000033 /* NavigationKeyTests.swift */,
+				2D0A7E5A0000000000000037 /* NotesEditorTests.swift */,
+				2D0A7E5A0000000000000035 /* NotesDocumentTests.swift */,
 				2D0A7E5A0000000000000032 /* Fixtures */,
 				509B97182428B16D0076B8B4 /* Info.plist */,
 			);
@@ -847,6 +853,8 @@
 				2D0A7E5A000000000000001A /* PageLabelTests.swift in Sources */,
 				2D0A7E5A000000000000001C /* SlideMapControllerTests.swift in Sources */,
 				2D0A7E5A0000000000000034 /* NavigationKeyTests.swift in Sources */,
+				2D0A7E5A0000000000000038 /* NotesEditorTests.swift in Sources */,
+				2D0A7E5A0000000000000036 /* NotesDocumentTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -25,6 +25,7 @@ class RemoteController {
         DisplayController.subscribeNotesPosition(target: self, action: #selector(sendUpdates))
         DisplayController.subscribeDisplayCurtain(target: self, action: #selector(sendMetaUpdates))
         DocumentController.subscribeDidEditNotes(target: self, action: #selector(sendNotesUpdates))
+        SlideMapController.subscribe(target: self, action: #selector(sendNotesUpdates))
     }
     
     
@@ -83,7 +84,8 @@ class RemoteController {
     
     @objc func sendNotesUpdates() {
         guard let notes = DocumentController.notesDocument else { return }
-        service.send(notesText: notes.contents[PageController.currentPage])
+        // In a deck with stacks, the notes of the column come first, and the steps of a slide share its notes
+        service.send(notesText: notes.presentedNotes(forPage: PageController.currentPage, in: SlideMapController.map))
     }
     
     

@@ -74,6 +74,13 @@ The presenter display shows the position of the current slide and a minimap of t
 
 To give a deck a structure its labels don't have, right-click a thumbnail in the navigator: stack it below the previous slide, merge it with the previous slide as a step, or split it again. SlidePilot stores this next to the PDF in `<name>-slidemap.json` and ignores it once the PDF changes.
 
+Notes in a deck with stacks:
+
+- The steps of a slide share its notes. A step without notes of its own shows the notes of the slide's first step, and typing there edits them.
+- A column can have notes of its own, shown above the notes of every slide in it.
+- The notes file keeps the notes of a column in a section of its own (`#SLIDEPILOT-NOTES-COLUMN-SEPARATOR#`), right before the section of the column's first page. Older versions of SlidePilot show this section as part of the previous page's notes.
+- The remote shows the notes of the column, followed by the notes of the slide.
+
 In the General preferences, 2D navigation can be turned off, and the arrow keys can move in the order of the PDF, for clickers that send arrow keys. Another option slides the next slide in from the side it lies on, on the presentation screen.
 
 ### Numbering the pages

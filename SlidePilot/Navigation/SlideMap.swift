@@ -134,6 +134,14 @@ struct SlideMap: Equatable {
     }
     
     
+    /** The name of the column, which contains a page: the main number of its first label (4 for a column starting at 4a), or else the label itself (e.g. Backup). */
+    func columnName(ofPage page: Int) -> String? {
+        guard let position = position(ofPage: page), let first = columns[position.column].first?.first else { return nil }
+        let label = labels[first]
+        return SlideLabel(label).mainNumber.map { String($0) } ?? label
+    }
+    
+    
     /** The first page of the next column, which is where the next column starts. */
     func nextColumnStart(after page: Int) -> Int? {
         guard let position = position(ofPage: page) else { return nil }

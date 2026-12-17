@@ -203,32 +203,50 @@ class DocumentController {
     
     // MARK: Helpers
     
-    private static var loadDocumentTask: DispatchWorkItem?
-    
+    /** A reload, which finds an incomplete PDF (e.g. while it is still being written, or after a failed build), looks again this often, for this long. The current version stays on screen meanwhile. */
+    private static let reloadRetryInterval: TimeInterval = 0.5
+    private static let reloadRetryDuration: TimeInterval = 15
+
+    private static let reloadQueue = DispatchQueue(label: "SlidePilot.DocumentReload", qos: .userInitiated)
+
+    /** Counts the changes of the file, so that only the newest one is reloaded. Only used on the main queue. */
+    private static var reloadGeneration = 0
+
     private static func reloadDocument() {
-        loadDocumentTask?.cancel()
-        
         guard let documentURL = document?.documentURL else { return }
-        
-        let loadCompletion = { (pdfDocument: PDFDocument) in
+        reloadGeneration += 1
+        attemptReload(of: documentURL, generation: reloadGeneration, until: Date().addingTimeInterval(reloadRetryDuration))
+    }
+
+
+    private static func attemptReload(of documentURL: URL, generation: Int, until deadline: Date) {
+        guard generation == reloadGeneration else { return }
+
+        reloadQueue.async {
+            let pdfDocument = PDFLoader.loadCompleteDocument(at: documentURL)
+
             DispatchQueue.main.async {
+                // A newer change of the file, or another document, replaces this reload
+                guard generation == reloadGeneration, document?.documentURL == documentURL else { return }
+
+                guard let pdfDocument = pdfDocument else {
+                    guard Date() < deadline else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + reloadRetryInterval) {
+                        attemptReload(of: documentURL, generation: generation, until: deadline)
+                    }
+                    return
+                }
+
                 // Set global document
                 setDocument(pdfDocument, sender: self)
-                
+
                 // Update notes document to fill (new) empty pages
                 self.notesDocument?.fillContents(to: pdfDocument.pageCount)
-                
+
                 // Return to the old current page
                 PageController.restoreCurrentPage(sender: self)
             }
         }
-        
-        loadDocumentTask = DispatchWorkItem {
-            guard let pdfDocument = PDFDocument(url: documentURL) else { return }
-            loadCompletion(pdfDocument)
-        }
-        
-        DispatchQueue.global().async(execute: loadDocumentTask!)
     }
 }
 

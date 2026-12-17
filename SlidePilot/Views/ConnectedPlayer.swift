@@ -59,6 +59,26 @@ class ConnectedPlayer: AVPlayerView {
     
     
     
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        keepOutOfNowPlaying()
+    }
+
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        keepOutOfNowPlaying()
+    }
+
+
+    /**
+     Slide movies are not media playback. Publishing them as Now Playing makes macOS route the audio to this Mac (e.g. AirPods switch over from an iPhone), even for a movie without an audio track, and hands the movie the media keys.
+     */
+    private func keepOutOfNowPlaying() {
+        updatesNowPlayingInfoCenter = false
+    }
+
+
     override func keyDown(with event: NSEvent) {
         // Forward key events to window
         self.window?.keyDown(with: event)

@@ -123,6 +123,59 @@ class DocumentReloadTests: XCTestCase {
     }
     
     
+    private func fixtureData(_ name: String) throws -> Data {
+        let url = try XCTUnwrap(Bundle(for: DocumentReloadTests.self).url(forResource: name, withExtension: "pdf"))
+        return try Data(contentsOf: url)
+    }
+
+
+    func testLoadsCompletePDF() throws {
+        try fixtureData("beamer-overlays").write(to: file)
+        XCTAssertNotNil(PDFLoader.loadCompleteDocument(at: file))
+    }
+
+
+    func testRefusesIncompletePDF() throws {
+        let pdf = try fixtureData("beamer-overlays")
+
+        // Half written, or truncated by a failed build
+        try pdf.prefix(pdf.count / 2).write(to: file)
+        XCTAssertNil(PDFLoader.loadCompleteDocument(at: file))
+
+        // Empty
+        try Data().write(to: file)
+        XCTAssertNil(PDFLoader.loadCompleteDocument(at: file))
+
+        // Not a PDF
+        try Data(String(repeating: "no pdf ", count: 100).utf8).write(to: file)
+        XCTAssertNil(PDFLoader.loadCompleteDocument(at: file))
+
+        // Missing
+        try FileManager.default.removeItem(at: file)
+        XCTAssertNil(PDFLoader.loadCompleteDocument(at: file))
+    }
+
+
+    func testReloadKeepsDocumentUntilPDFIsComplete() throws {
+        let first = try fixtureData("beamer-overlays")
+        let second = try fixtureData("typst-labels")
+        try first.write(to: file)
+        let shownDocument = try XCTUnwrap(PDFDocument(url: file))
+        DocumentController.setDocument(shownDocument, sender: self)
+
+        // A broken build doesn't replace the shown document
+        try second.prefix(second.count / 2).write(to: file)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 1.5))
+        XCTAssertTrue(DocumentController.document === shownDocument)
+
+        // The finished build does, also while the broken one is still being retried
+        try second.write(to: file, options: .atomic)
+        let reloaded = expectation(for: NSPredicate { _, _ in DocumentController.document !== shownDocument }, evaluatedWith: nil)
+        wait(for: [reloaded], timeout: 5)
+        XCTAssertEqual(DocumentController.document?.pageCount, PDFDocument(data: second)?.pageCount)
+    }
+
+
     private func document(pageCount: Int) -> PDFDocument {
         let document = PDFDocument()
         for index in 0..<pageCount {

@@ -16,11 +16,21 @@ import Cocoa
 class FileObserver {
     
     /** Identifies one saved state of a file. */
-    private struct Version: Equatable {
+    struct Version: Equatable {
         let fileNumber: UInt64
         let size: Int64
         let modifiedSeconds: Int
         let modifiedNanoseconds: Int
+        
+        /** Reads the state of the file at the URL. Returns `nil` if there is no file. */
+        init?(of url: URL) {
+            var info = stat()
+            guard stat(url.path, &info) == 0 else { return nil }
+            fileNumber = info.st_ino
+            size = info.st_size
+            modifiedSeconds = info.st_mtimespec.tv_sec
+            modifiedNanoseconds = info.st_mtimespec.tv_nsec
+        }
     }
     
     /** A save is considered finished after this time without further changes, so that half written files are not reported. */
@@ -113,12 +123,7 @@ class FileObserver {
     
     
     private func currentVersion() -> Version? {
-        var info = stat()
-        guard stat(url.path, &info) == 0 else { return nil }
-        return Version(fileNumber: info.st_ino,
-                       size: info.st_size,
-                       modifiedSeconds: info.st_mtimespec.tv_sec,
-                       modifiedNanoseconds: info.st_mtimespec.tv_nsec)
+        return Version(of: url)
     }
     
 }

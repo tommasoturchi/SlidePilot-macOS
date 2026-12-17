@@ -44,7 +44,7 @@ How the media behaves in SlidePilot:
 - The `autoplay` and `loop` options of presio are respected for videos and GIFs.
 - Videos need a format macOS can play, such as MP4 or MOV with H.264 or HEVC. WebM isn't supported, and YouTube and Vimeo links aren't played. For these, the slide shows its placeholder.
 
-Movies embedded with the LaTeX `multimedia` package keep working as in SlidePilot.
+Movies inserted with `\movie` from the LaTeX `multimedia` package, as used with Beamer, play the same way. The file can be next to the PDF (spaces in its name are fine), at an absolute path, on the web, or stored in the PDF, and the `autostart`, `loop` and `repeat` options are respected, e.g. `\movie[autostart,loop]{poster}{demo.mp4}`.
 
 ## 2D navigation
 

@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B7C0FFEE000000000000000C /* PageSectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0FFEE000000000000000B /* PageSectionTests.swift */; };
+		B7C0FFEE000000000000000A /* PDFLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0FFEE0000000000000009 /* PDFLoader.swift */; };
+		B7C0FFEE0000000000000002 /* linked-movie.pdf in Resources */ = {isa = PBXBuildFile; fileRef = B7C0FFEE0000000000000001 /* linked-movie.pdf */; };
+		B7C0FFEE0000000000000004 /* embedded-movie.pdf in Resources */ = {isa = PBXBuildFile; fileRef = B7C0FFEE0000000000000003 /* embedded-movie.pdf */; };
+		B7C0FFEE0000000000000006 /* autostart-movie.pdf in Resources */ = {isa = PBXBuildFile; fileRef = B7C0FFEE0000000000000005 /* autostart-movie.pdf */; };
+		B7C0FFEE0000000000000008 /* MovieAnnotationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0FFEE0000000000000007 /* MovieAnnotationTests.swift */; };
 		2D0A7E5A000000000000003B /* beamer-stack.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A000000000000003A /* beamer-stack.pdf */; };
 		2D0A7E5A0000000000000038 /* NotesEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A0000000000000037 /* NotesEditorTests.swift */; };
 		2D0A7E5A0000000000000036 /* NotesDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A7E5A0000000000000035 /* NotesDocumentTests.swift */; };
@@ -154,6 +160,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B7C0FFEE000000000000000B /* PageSectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageSectionTests.swift; sourceTree = "<group>"; };
+		B7C0FFEE0000000000000009 /* PDFLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFLoader.swift; sourceTree = "<group>"; };
+		B7C0FFEE0000000000000001 /* linked-movie.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = linked-movie.pdf; sourceTree = "<group>"; };
+		B7C0FFEE0000000000000003 /* embedded-movie.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = embedded-movie.pdf; sourceTree = "<group>"; };
+		B7C0FFEE0000000000000005 /* autostart-movie.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = autostart-movie.pdf; sourceTree = "<group>"; };
+		B7C0FFEE0000000000000007 /* MovieAnnotationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieAnnotationTests.swift; sourceTree = "<group>"; };
 		2D0A7E5A0000000000000039 /* beamer-stack.tex */ = {isa = PBXFileReference; lastKnownFileType = text; path = beamer-stack.tex; sourceTree = "<group>"; };
 		2D0A7E5A000000000000003A /* beamer-stack.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = beamer-stack.pdf; sourceTree = "<group>"; };
 		2D0A7E5A0000000000000037 /* NotesEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesEditorTests.swift; sourceTree = "<group>"; };
@@ -365,6 +377,9 @@
 				2D0A7E5A000000000000002A /* pagelabels-mixed.pdf */,
 				2D0A7E5A000000000000002C /* pagelabels-ranges.pdf */,
 				2D0A7E5A000000000000002E /* typst-labels.pdf */,
+				B7C0FFEE0000000000000001 /* linked-movie.pdf */,
+				B7C0FFEE0000000000000003 /* embedded-movie.pdf */,
+				B7C0FFEE0000000000000005 /* autostart-movie.pdf */,
 			);
 			path = Fixtures;
 			sourceTree = "<group>";
@@ -374,6 +389,7 @@
 			children = (
 				50026ACF2430EED80049387E /* String+Extension.swift */,
 				505E9C93252B1DDC00EAB106 /* FileObserver.swift */,
+				B7C0FFEE0000000000000009 /* PDFLoader.swift */,
 				50E4054B27C4E95F001D3049 /* DrawingsExporter.swift */,
 				50C7E670273BCFD200E1A63F /* NSView+Extension.swift */,
 				50F925E124A2A9F900F8C10B /* AwakeManager.swift */,
@@ -531,6 +547,8 @@
 			children = (
 				509B97162428B16D0076B8B4 /* TimeIntervalExtTests.swift */,
 				A1F0C0DE2E5A000200D0C0DE /* DocumentReloadTests.swift */,
+				B7C0FFEE0000000000000007 /* MovieAnnotationTests.swift */,
+				B7C0FFEE000000000000000B /* PageSectionTests.swift */,
 				2D0A7E5A0000000000000015 /* SlideMapTests.swift */,
 				2D0A7E5A0000000000000017 /* SlideNavigationTests.swift */,
 				2D0A7E5A0000000000000019 /* PageLabelTests.swift */,
@@ -735,6 +753,9 @@
 				2D0A7E5A0000000000000025 /* beamer-notes-right.pdf in Resources */,
 				2D0A7E5A0000000000000027 /* beamer-overlays.pdf in Resources */,
 				2D0A7E5A000000000000003B /* beamer-stack.pdf in Resources */,
+				B7C0FFEE0000000000000002 /* linked-movie.pdf in Resources */,
+				B7C0FFEE0000000000000004 /* embedded-movie.pdf in Resources */,
+				B7C0FFEE0000000000000006 /* autostart-movie.pdf in Resources */,
 				2D0A7E5A0000000000000029 /* hyperref-alph.pdf in Resources */,
 				2D0A7E5A000000000000002B /* pagelabels-mixed.pdf in Resources */,
 				2D0A7E5A000000000000002D /* pagelabels-ranges.pdf in Resources */,
@@ -763,6 +784,7 @@
 				50EF741224538F690028DB06 /* DocumentController.swift in Sources */,
 				50208BA52429028000444E73 /* NSColor+Extension.swift in Sources */,
 				505E9C94252B1DDC00EAB106 /* FileObserver.swift in Sources */,
+				B7C0FFEE000000000000000A /* PDFLoader.swift in Sources */,
 				50026AD02430EED80049387E /* String+Extension.swift in Sources */,
 				50E2E5EC247AB84C00CE6FDA /* NotesDocument.swift in Sources */,
 				50B1441724803E5C00532A8B /* SlideInfoLabel.swift in Sources */,
@@ -848,6 +870,8 @@
 			files = (
 				509B97172428B16D0076B8B4 /* TimeIntervalExtTests.swift in Sources */,
 				A1F0C0DE2E5A000100D0C0DE /* DocumentReloadTests.swift in Sources */,
+				B7C0FFEE0000000000000008 /* MovieAnnotationTests.swift in Sources */,
+				B7C0FFEE000000000000000C /* PageSectionTests.swift in Sources */,
 				2D0A7E5A0000000000000016 /* SlideMapTests.swift in Sources */,
 				2D0A7E5A0000000000000018 /* SlideNavigationTests.swift in Sources */,
 				2D0A7E5A000000000000001A /* PageLabelTests.swift in Sources */,

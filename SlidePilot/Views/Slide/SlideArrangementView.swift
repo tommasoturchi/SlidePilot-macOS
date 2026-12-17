@@ -22,10 +22,15 @@ class SlideArrangementView: NSView {
     var nextSlideView: SlideView?
     var notesSlideView: SlideView?
     
+    /** Holds the preview of the next slide, and of the next column in a deck with stacks. */
+    var nextSlidesView: NextSlidesView?
+    var nextColumnSlideView: SlideView?
+    
     var notesEditor: NotesEditor?
     
     var currentCanvasView: CanvasView?
     var nextCanvasView: CanvasView?
+    var nextColumnCanvasView: CanvasView?
     
     var padding: CGFloat {
         return CGFloat(PreferencesController.layoutPadding.rawValue)
@@ -67,6 +72,10 @@ class SlideArrangementView: NSView {
         CanvasController.subscribeClearCanvas(target: self, action: #selector(clearCanvas(_:)))
         CanvasController.subscribeCanvasBackgroundChanged(target: self, action: #selector(canvasBackgroundDidChange(_:)))
         
+        // Subscribe to changes of the slide structure, and to moves beyond the edge of a column
+        SlideMapController.subscribe(target: self, action: #selector(slideMapDidChange(_:)))
+        PageController.subscribeNavigationEdge(target: self, action: #selector(didHitNavigationEdge(_:)))
+        
         setupSplitView()
         
         // Setup View
@@ -86,6 +95,7 @@ class SlideArrangementView: NSView {
         notesSlideView?.page?.setDisplayMode(DisplayController.notesPosition.displayModeForNotes())
         currentSlideView?.page?.setDisplayMode(DisplayController.notesPosition.displayModeForPresentation())
         nextSlideView?.page?.setDisplayMode(DisplayController.notesPosition.displayModeForPresentation())
+        nextColumnSlideView?.page?.setDisplayMode(DisplayController.notesPosition.displayModeForPresentation())
         
         showSlide(at: PageController.currentPage)
     }
@@ -97,8 +107,13 @@ class SlideArrangementView: NSView {
     
     /** Updates slides and labels */
     private func updateSlides(for index: Int) {
-        let currentSlideString = NSLocalizedString("Current Slide", comment: "Title for current slide.") + " \(index+1) / \(DocumentController.pageCount)"
-        let notesSlideString = NSLocalizedString("Notes Slide", comment: "Title for notes slide.") + " \(index+1) / \(DocumentController.pageCount)"
+        let map = SlideMapController.map
+        let isTwoDimensional = SlideMapController.isTwoDimensional && index < map.pageCount
+        
+        // In a deck with stacks, the slides are named by their labels (e.g. 4b)
+        let position = isTwoDimensional ? "\(map.labels[index]) · \(index+1) / \(DocumentController.pageCount)" : "\(index+1) / \(DocumentController.pageCount)"
+        let currentSlideString = NSLocalizedString("Current Slide", comment: "Title for current slide.") + " " + position
+        let notesSlideString = NSLocalizedString("Notes Slide", comment: "Title for notes slide.") + " " + position
         
         // Set current slide label
         currentSlideView?.label?.stringValue = currentSlideString
@@ -116,13 +131,23 @@ class SlideArrangementView: NSView {
         if let nextPageView = nextSlideView?.page {
             if index + 1 < DocumentController.pageCount {
                 nextPageView.setCurrentPage(index + 1)
-                nextSlideView?.label?.stringValue = NSLocalizedString("Next Slide", comment: "Title for next slide")
+                nextSlideView?.label?.stringValue = NSLocalizedString("Next Slide", comment: "Title for next slide") + (isTwoDimensional ? " \(map.labels[index+1])" : "")
             } else {
                 // Show blank screen if last slide is currently displayed
                 nextPageView.displayBlank()
                 nextSlideView?.label?.stringValue = NSLocalizedString("Finished Presentation", comment: "Title for when no slide is left.")
             }
         }
+        
+        // Also preview where the next column starts, when that isn't the next page
+        if isTwoDimensional, let nextColumnStart = map.nextColumnStart(after: index), nextColumnStart != index + 1 {
+            nextColumnSlideView?.page?.setCurrentPage(nextColumnStart)
+            nextColumnSlideView?.label?.stringValue = NSLocalizedString("Next Column", comment: "Title for the preview of the next column.") + " \(map.labels[nextColumnStart])"
+            nextSlidesView?.showsNextColumn = true
+        } else {
+            nextSlidesView?.showsNextColumn = false
+        }
+        nextColumnCanvasView?.isHidden = !(nextSlidesView?.showsNextColumn ?? false)
         
         updateCanvas()
     }
@@ -140,6 +165,9 @@ class SlideArrangementView: NSView {
         // Set canvas view for current and next page
         currentCanvasView?.drawing = DocumentController.drawings[PageController.currentPage] ?? Drawing(frame: DocumentController.document?.page(at: PageController.currentPage)?.bounds(for: .mediaBox) ?? .zero)
         nextCanvasView?.drawing = DocumentController.drawings[PageController.currentPage+1] ?? Drawing(frame: DocumentController.document?.page(at: PageController.currentPage)?.bounds(for: .mediaBox) ?? .zero)
+        if let nextColumnPage = nextColumnSlideView?.page?.currentPage {
+            nextColumnCanvasView?.drawing = DocumentController.drawings[nextColumnPage] ?? Drawing(frame: DocumentController.document?.page(at: nextColumnPage)?.bounds(for: .mediaBox) ?? .zero)
+        }
     }
     
     
@@ -155,7 +183,31 @@ class SlideArrangementView: NSView {
     @objc func documentDidChange(_ notification: Notification) {
         currentSlideView?.page.setDocument(DocumentController.document, mode: DisplayController.notesPosition.displayModeForPresentation())
         nextSlideView?.page.setDocument(DocumentController.document, mode: DisplayController.notesPosition.displayModeForPresentation())
+        nextColumnSlideView?.page.setDocument(DocumentController.document, mode: DisplayController.notesPosition.displayModeForPresentation())
         notesSlideView?.page.setDocument(DocumentController.document, mode: DisplayController.notesPosition.displayModeForNotes())
+    }
+    
+    
+    @objc func slideMapDidChange(_ notification: Notification) {
+        // The labels and the preview of the next column depend on the structure
+        showSlide(at: PageController.currentPage)
+    }
+    
+    
+    /** Nudges the current slide, when there is nothing below or above it in its column. */
+    @objc func didHitNavigationEdge(_ notification: Notification) {
+        let direction = NavigationDirection(notification: notification)
+        guard direction.isVertical, let slideView = currentSlideView else { return }
+        
+        slideView.wantsLayer = true
+        guard let layer = slideView.layer else { return }
+        let distance: CGFloat = direction == .down ? -12.0 : 12.0
+        let animation = CAKeyframeAnimation(keyPath: "transform.translation.y")
+        animation.values = [0, distance, -distance / 3, 0]
+        animation.keyTimes = [0, 0.3, 0.7, 1]
+        animation.duration = 0.3
+        animation.timingFunctions = [CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .easeInEaseOut), CAMediaTimingFunction(name: .easeIn)]
+        layer.add(animation, forKey: "bump")
     }
     
     

@@ -15,3 +15,18 @@
 
 /* Class = "NSButtonCell"; title = "Prevent Mac from falling asleep while presenting"; ObjectID = "srf-tM-fS7"; */
 "srf-tM-fS7.title" = "Empêcher le mac de s'endormir lors de la présentation";
+
+/* Class = "NSTextFieldCell"; title = "Navigation:"; ObjectID = "Nav-Lt-cel"; */
+"Nav-Lt-cel.title" = "Navigation:";
+
+/* Class = "NSButtonCell"; title = "Use page labels for 2D navigation"; ObjectID = "Nav-C1-cel"; */
+"Nav-C1-cel.title" = "Utiliser les étiquettes de page pour la navigation 2D";
+
+/* Class = "NSButtonCell"; title = "Arrow keys move linearly"; ObjectID = "Nav-C2-cel"; */
+"Nav-C2-cel.title" = "Les flèches avancent de façon linéaire";
+
+/* Class = "NSTextFieldCell"; title = "Labels like 4a, 4b or 4-1, 4-2 stack slides below slide 4, and pages with the same label are steps of one slide."; ObjectID = "Nav-Hn-cel"; */
+"Nav-Hn-cel.title" = "Les étiquettes comme 4a, 4b ou 4-1, 4-2 empilent des diapositives sous la diapositive 4, et les pages de même étiquette sont les étapes d’une diapositive.";
+
+/* Class = "NSButtonCell"; title = "Slide in the direction of 2D navigation"; ObjectID = "Sid-C1-cel"; */
+"Sid-C1-cel.title" = "Glisser dans la direction de la navigation 2D";

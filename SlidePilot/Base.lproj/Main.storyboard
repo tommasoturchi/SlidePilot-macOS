@@ -465,6 +465,12 @@
                                                 <action selector="goBack:" target="Ady-hI-5gd" id="PYr-6q-DwM"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Go to Slide…" keyEquivalent="g" id="GtS-l1-dEx">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="goToSlide:" target="Ady-hI-5gd" id="GtS-aC-t1n"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="WxF-lf-SZG"/>
                                         <menuItem title="Display Black Screen" tag="201" keyEquivalent="b" identifier="DisplayBlackScreen" id="Wsl-Lh-Rzy">
                                             <modifierMask key="keyEquivalentModifierMask"/>

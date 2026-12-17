@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage[paperwidth=16cm,paperheight=9cm,margin=1cm]{geometry}
+\usepackage{hyperref}
+\pagestyle{plain}
+\begin{document}
+Slide 1\newpage
+Slide 2\newpage
+Slide 3\newpage
+\renewcommand{\thepage}{4\alph{page}}
+\setcounter{page}{1}
+Slide 4a\newpage
+Slide 4b\newpage
+\renewcommand{\thepage}{\arabic{page}}
+\setcounter{page}{5}
+Slide 5\newpage
+Slide 6
+\end{document}

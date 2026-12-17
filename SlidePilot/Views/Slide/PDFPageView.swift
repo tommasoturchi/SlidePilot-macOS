@@ -330,8 +330,32 @@ class PDFPageView: NSImageView {
     /** Setting this value to true will add a crossfade when changing the views image. */
     var crossfadeEnabled: Bool = false
     
+    private let slideDuration: CFTimeInterval = 0.45
+    /** The side of the two-dimensional map the next page comes from, for the next page change only. */
+    var nextTransitionDirection: NavigationDirection = .none
+    
     func crossfadeIfNeeded() {
-        if crossfadeEnabled {
+        let direction = nextTransitionDirection
+        nextTransitionDirection = .none
+        
+        if direction != .none {
+            // Slide the new page in, e.g. from below when moving down in a column
+            let slideAnimation = CATransition()
+            slideAnimation.duration = slideDuration
+            slideAnimation.type = .push
+            switch direction {
+            case .right:
+                slideAnimation.subtype = .fromRight
+            case .left:
+                slideAnimation.subtype = .fromLeft
+            case .down:
+                slideAnimation.subtype = .fromBottom
+            case .up, .none:
+                slideAnimation.subtype = .fromTop
+            }
+            slideAnimation.timingFunction = CAMediaTimingFunction(name: CAMediaTimingFunctionName.easeInEaseOut)
+            self.layer?.add(slideAnimation, forKey: crossfadeAnimationKey)
+        } else if crossfadeEnabled {
             let crossfadeAnimation = CATransition()
             crossfadeAnimation.duration = crossfadeDuration
             crossfadeAnimation.type = .fade

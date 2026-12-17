@@ -124,7 +124,14 @@ class DisplayController {
     
     /** Sends a notification, that the notes position was changed. */
     public static func setNotesPosition(_ position: NotesPosition, sender: Any) {
+        let didSplitNotes = (notesPosition != .none) != (position != .none)
         notesPosition = position
+        
+        // Pages with notes on a second screen are labelled differently, so read the structure of the slides again
+        if didSplitNotes {
+            SlideMapController.rebuild(sender: sender)
+        }
+        
         NotificationCenter.default.post(name: .didChangeNotesPosition, object: sender)
     }
     

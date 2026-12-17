@@ -33,6 +33,10 @@ class DocumentController {
     /** Sends a notification, that the document was changed. */
     public static func setDocument(_ document: PDFDocument, sender: Any) {
         self.document = document
+        
+        // Read the structure of the slides first, so that the subscribers see it
+        SlideMapController.documentDidLoad(sender: sender)
+        
         NotificationCenter.default.post(name: .didOpenDocument, object: sender)
         
         // Track document changes and update if needed. A reloaded document keeps its observer, to not miss changes in between.

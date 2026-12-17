@@ -17,6 +17,9 @@ class PreferencesController {
         case layoutConfiguration = "layoutConfiguration"
         case crossfadeSlides = "crossfadeSlides"
         case saveDrawings = "saveDrawings"
+        case usePageLabelsForNavigation = "usePageLabelsForNavigation"
+        case arrowKeysMoveLinearly = "arrowKeysMoveLinearly"
+        case slideInNavigationDirection = "slideInNavigationDirection"
     }
     
     
@@ -24,7 +27,8 @@ class PreferencesController {
      This method applies the default preferences (from `UserDefaults`). This method should be called on app start.
      */
     public static func applyDefaults() {
-        UserDefaults.standard.register(defaults: [Keys.isSleepDisabled.rawValue: true])
+        UserDefaults.standard.register(defaults: [Keys.isSleepDisabled.rawValue: true,
+                                                  Keys.usePageLabelsForNavigation.rawValue: true])
         applySleep()
     }
 
@@ -142,6 +146,44 @@ class PreferencesController {
             DocumentController.deleteDrawings(sender: sender)
         }
         NotificationCenter.default.post(name: .didChangeSaveDrawings, object: sender)
+    }
+    
+    
+    
+    
+    // MARK: - Navigation
+    
+    /** Whether the structure of the slides (stacks and steps) is read from the page labels. On by default. */
+    public static var usePageLabelsForNavigation: Bool {
+        return UserDefaults.standard.object(forKey: Keys.usePageLabelsForNavigation.rawValue) as? Bool ?? true
+    }
+    
+    
+    public static func setUsePageLabelsForNavigation(_ enable: Bool, sender: Any) {
+        UserDefaults.standard.set(enable, forKey: Keys.usePageLabelsForNavigation.rawValue)
+        SlideMapController.rebuild(sender: sender)
+    }
+    
+    
+    /** Whether the arrow keys move in file order even in decks with stacks, e.g. for clickers that send arrow keys. Off by default. */
+    public static var arrowKeysMoveLinearly: Bool {
+        return UserDefaults.standard.bool(forKey: Keys.arrowKeysMoveLinearly.rawValue)
+    }
+    
+    
+    public static func setArrowKeysMoveLinearly(_ enable: Bool, sender: Any) {
+        UserDefaults.standard.set(enable, forKey: Keys.arrowKeysMoveLinearly.rawValue)
+    }
+    
+    
+    /** Whether the presentation slides the next slide in from the side it lies on in the two-dimensional map. Off by default. */
+    public static var slideInNavigationDirection: Bool {
+        return UserDefaults.standard.bool(forKey: Keys.slideInNavigationDirection.rawValue)
+    }
+    
+    
+    public static func setSlideInNavigationDirection(_ enable: Bool, sender: Any) {
+        UserDefaults.standard.set(enable, forKey: Keys.slideInNavigationDirection.rawValue)
     }
     
     

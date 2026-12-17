@@ -119,6 +119,10 @@ class PresentationViewController: NSViewController {
     // MARK: - Control Handlers
     
     @objc private func pageDidChange(_ notification: Notification) {
+        // Moves between the slides of a deck with stacks can slide the page in from the side it lies on
+        if PreferencesController.slideInNavigationDirection {
+            pageView.nextTransitionDirection = NavigationDirection(notification: notification)
+        }
         pageView.setCurrentPage(PageController.currentPage)
         
         updateCanvas()

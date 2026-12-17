@@ -1,0 +1,36 @@
+% The recipe for stacks in Beamer, as described in the README
+\documentclass{beamer}
+\setbeamertemplate{footline}[frame number]
+
+% Frames in a stack are labelled 4a, 4b, ... below the frame before it,
+% and the numbering continues with 5 after the stack.
+\makeatletter
+\newenvironment{stack}{%
+  \edef\stack@main{\the\c@framenumber}%
+  \def\insertframenumber{\stack@main\@alph{\numexpr\c@framenumber-\stack@main\relax}}%
+}{%
+  \global\c@framenumber=\stack@main\relax
+}
+\makeatother
+
+\begin{document}
+\begin{frame}{One}First.\end{frame}
+\begin{frame}{Two}
+  \begin{itemize}
+    \item<1-> A
+    \item<2-> B
+  \end{itemize}
+\end{frame}
+\begin{frame}{Three}Third.\end{frame}
+\begin{frame}{Four}Fourth.\end{frame}
+\begin{stack}
+  \begin{frame}{Four, detail}Detail.\end{frame}
+  \begin{frame}{Four, more}
+    \begin{itemize}
+      \item<1-> X
+      \item<2-> Y
+    \end{itemize}
+  \end{frame}
+\end{stack}
+\begin{frame}{Five}Fifth.\end{frame}
+\end{document}

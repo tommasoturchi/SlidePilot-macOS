@@ -54,6 +54,12 @@ class PresenterViewController: NSViewController {
     static let navigationWidth: CGFloat = 180.0
     let navigationWidth: CGFloat = PresenterViewController.navigationWidth
     
+    /** The overview of a deck with stacks of slides, shown instead of the list of thumbnails. */
+    var gridOverview: SlideGridOverview?
+    
+    /** The minimap and position of a deck with stacks of slides, between the timer and the clock. */
+    var navigationStatus: NavigationStatusView!
+    
     var drawingToolbar: DrawingToolbar?
     
     
@@ -89,7 +95,32 @@ class PresenterViewController: NSViewController {
         self.view.addConstraint(timeViewSmallHeightConstraint)
         timeViewSmallHeightConstraint.isActive = false
         
+        setupNavigationStatus()
+        
+        // Subscribe to changes of the slide structure, and to moves beyond the edge of a column
+        SlideMapController.subscribe(target: self, action: #selector(slideMapDidChange(_:)))
+        PageController.subscribeNavigationEdge(target: self, action: #selector(didHitNavigationEdge(_:)))
+        
         updateLayout()
+    }
+    
+    
+    /** Places the minimap and position of a deck with stacks between the timer and the clock. */
+    func setupNavigationStatus() {
+        navigationStatus = NavigationStatusView(frame: .zero)
+        navigationStatus.translatesAutoresizingMaskIntoConstraints = false
+        timeView.addSubview(navigationStatus)
+        
+        // Fill the space between timer and clock, but leave them room
+        let preferredWidth = navigationStatus.widthAnchor.constraint(equalTo: timeView.widthAnchor, multiplier: 0.28)
+        preferredWidth.priority = .defaultHigh
+        timeView.addConstraints([
+            navigationStatus.centerXAnchor.constraint(equalTo: timeView.centerXAnchor),
+            navigationStatus.centerYAnchor.constraint(equalTo: timeView.centerYAnchor),
+            navigationStatus.widthAnchor.constraint(lessThanOrEqualToConstant: 460.0),
+            preferredWidth,
+            navigationStatus.topAnchor.constraint(greaterThanOrEqualTo: timeView.topAnchor, constant: 12.0),
+            navigationStatus.heightAnchor.constraint(lessThanOrEqualTo: timeView.heightAnchor, constant: -24.0)])
     }
     
     
@@ -203,6 +234,22 @@ class PresenterViewController: NSViewController {
         } else {
             hideNavigation(animated: false)
         }
+    }
+    
+    
+    @objc func slideMapDidChange(_ notification: Notification) {
+        // A deck, which gets stacks or loses them, switches between the overview and the list of thumbnails
+        guard DisplayController.isNavigatorDisplayed else { return }
+        let showsGrid = gridOverview != nil
+        if showsGrid != SlideMapController.isTwoDimensional {
+            hideNavigation(animated: false)
+            showNavigation()
+        }
+    }
+    
+    
+    @objc func didHitNavigationEdge(_ notification: Notification) {
+        navigationStatus.bump(NavigationDirection(notification: notification))
     }
     
     
@@ -322,6 +369,33 @@ class PresenterViewController: NSViewController {
     }
     
     
+    /** Asks for a slide label (e.g. 4b) or a page number, and shows that slide. */
+    func openGoToSlideDialog() {
+        guard let window = self.view.window, window.attachedSheet == nil else { return }
+        
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("Go to Slide", comment: "Title of the dialog, which asks for a slide to show.")
+        alert.informativeText = NSLocalizedString("Go to Slide Text", comment: "Text of the dialog, which asks for a slide label or page number.")
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: NSLocalizedString("Go", comment: "Title for the button, which shows the slide."))
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Title for cancel button."))
+        
+        let field = NSTextField(frame: NSRect(x: 0.0, y: 0.0, width: 200.0, height: 24.0))
+        field.placeholderString = NSLocalizedString("Go to Slide Placeholder", comment: "Placeholder for the field, where a slide label or page number is typed.")
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+        
+        alert.beginSheetModal(for: window) { (response) in
+            guard response == .alertFirstButtonReturn else { return }
+            if let page = SlideMapController.page(matching: field.stringValue) {
+                PageController.selectPage(at: page, sender: self)
+            } else {
+                NSSound.beep()
+            }
+        }
+    }
+    
+    
     func showNotice(message: String, text: String, alertStyle: NSAlert.Style) {
         let alert = NSAlert()
         alert.messageText = message
@@ -364,8 +438,32 @@ class PresenterViewController: NSViewController {
     }
     
     
-    /** Shows the ThumbnailNavigation view. */
+    /** Shows the overview of a deck with stacks of slides, above the slides. */
+    func showGridOverview() {
+        if gridOverview == nil {
+            let overview = SlideGridOverview(frame: .zero)
+            overview.translatesAutoresizingMaskIntoConstraints = false
+            self.view.addSubview(overview)
+            self.view.addConstraints([
+                overview.topAnchor.constraint(equalTo: slideArrangement.topAnchor),
+                overview.bottomAnchor.constraint(equalTo: slideArrangement.bottomAnchor),
+                overview.leadingAnchor.constraint(equalTo: slideArrangement.leadingAnchor),
+                overview.trailingAnchor.constraint(equalTo: slideArrangement.trailingAnchor)])
+            gridOverview = overview
+        }
+        
+        // Typing a label goes to the overview's search, the arrow keys still move through the slides
+        self.view.window?.makeFirstResponder(gridOverview)
+    }
+    
+    
+    /** Shows the ThumbnailNavigation view, or the overview in a deck with stacks of slides. */
     func showNavigation() {
+        if SlideMapController.isTwoDimensional {
+            showGridOverview()
+            return
+        }
+        
         setupNavigation()
         guard navigation != nil, navigationLeft != nil else { return }
         
@@ -380,8 +478,14 @@ class PresenterViewController: NSViewController {
     }
     
     
-    /** Hides the ThumbnailNavigation view. */
+    /** Hides the ThumbnailNavigation view and the overview. */
     func hideNavigation(animated: Bool) {
+        if let overview = gridOverview {
+            overview.removeFromSuperview()
+            gridOverview = nil
+            endEditing()
+        }
+        
         guard navigation != nil, navigationLeft != nil else { return }
         navigationLeft!.constant = -navigationWidth
         timingLeftConst.constant = 0.0

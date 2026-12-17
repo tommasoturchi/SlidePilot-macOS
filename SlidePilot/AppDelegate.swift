@@ -555,6 +555,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     
+    @IBAction func goToSlide(_ sender: NSMenuItem) {
+        guard PageController.isPageSwitchingEnabled else { return }
+        presenterDisplay?.openGoToSlideDialog()
+    }
+    
+    
     public func startTimerIfNeeded() {
         // If this is the first next slide call for this document, start time automatically
         if shouldStartTimerOnSlideChange {

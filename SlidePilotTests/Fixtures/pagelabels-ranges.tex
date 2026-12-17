@@ -1,0 +1,14 @@
+% The page label ranges written by: qpdf --set-page-labels 1:D 4:a/1/4 6:D/5
+\documentclass{article}
+\usepackage[paperwidth=16cm,paperheight=9cm,margin=1cm]{geometry}
+\pagestyle{empty}
+\pdfcatalog{/PageLabels << /Nums [0 << /S /D >> 3 << /S /a /P (4) >> 5 << /S /D /St 5 >>] >>}
+\begin{document}
+Page 1\newpage
+Page 2\newpage
+Page 3\newpage
+Page 4\newpage
+Page 5\newpage
+Page 6\newpage
+Page 7
+\end{document}

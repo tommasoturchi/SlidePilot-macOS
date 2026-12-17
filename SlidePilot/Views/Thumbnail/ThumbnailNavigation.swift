@@ -114,6 +114,11 @@ class ThumbnailNavigation: NSView {
         col.minWidth = 100
         tableView.addTableColumn(col)
         
+        // Right-clicking a thumbnail changes the structure of the slides by hand
+        let structureMenu = NSMenu()
+        structureMenu.delegate = self
+        tableView.menu = structureMenu
+        
         self.addConstraints([NSLayoutConstraint(item: tableView!, attribute: .top, relatedBy: .equal, toItem: scrollView!, attribute: .bottom, multiplier: 1.0, constant: 0.0),
         NSLayoutConstraint(item: tableView!, attribute: .right, relatedBy: .equal, toItem: scrollView!, attribute: .right, multiplier: 1.0, constant: 0.0),
         NSLayoutConstraint(item: tableView!, attribute: .left, relatedBy: .equal, toItem: scrollView!, attribute: .left, multiplier: 1.0, constant: 0.0)])
@@ -397,8 +402,12 @@ extension ThumbnailNavigation: NSTextFieldDelegate {
     
     func searchStringEntered(_ searchString: String) {
         // If numbers were entered, find page with this number
-        if let index = Int(searchString) {
+        if let index = Int(searchString), !SlideMapController.isTwoDimensional {
             highlightThumbnail(at: index-1, scrollVisible: true)
+        }
+        // Otherwise find the page with this label (e.g. 4b or ii)
+        else if let page = SlideMapController.page(matching: searchString) {
+            highlightThumbnail(at: page, scrollVisible: true)
         }
         // Otherwise clean highlight
         else {
@@ -406,5 +415,21 @@ extension ThumbnailNavigation: NSTextFieldDelegate {
         }
         // TODO: If not a number, search for text on pages
         // Asynchronously find text in PDF using beginFindString
+    }
+}
+
+
+
+
+extension ThumbnailNavigation: NSMenuDelegate {
+    
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        guard tableView.clickedRow >= 0, let structureMenu = SlideStructureMenu.menu(forPage: tableView.clickedRow) else { return }
+        menu.autoenablesItems = false
+        for item in structureMenu.items {
+            structureMenu.removeItem(item)
+            menu.addItem(item)
+        }
     }
 }

@@ -233,6 +233,8 @@ extension SlideArrangementView {
         if DisplayController.notesMode == .text,
            slide == .notes {
             setupNotesTextView(in: container)
+        } else if slide == .next {
+            setupNextSlidesView(in: container, padding: padding, verticalPadding: verticalPadding, horizontalPadding: horizontalPadding, topPadding: topPadding, bottomPadding: bottomPadding, leftPadding: leftPadding, rightPadding: rightPadding)
         } else {
             let slideView = setupSlideView(in: container, isPointerDelegate: isPointerDelegate, padding: padding, verticalPadding: verticalPadding, horizontalPadding: horizontalPadding, topPadding: topPadding, bottomPadding: bottomPadding, leftPadding: leftPadding, rightPadding: rightPadding)
             
@@ -240,9 +242,8 @@ extension SlideArrangementView {
             case .current:
                 currentSlideView = slideView
             case .next:
-                nextSlideView = slideView
-                // The preview shows the current slide for a moment when a document is opened, and stays on it after the last slide
-                slideView.page.isMediaEnabled = false
+                // The previews of the next slide are set up by setupNextSlidesView(in:)
+                break
             case .notes:
                 notesSlideView = slideView
                 // Without a notes page half, the notes slide repeats the current slide, which already plays the media
@@ -251,6 +252,27 @@ extension SlideArrangementView {
         }
         
         
+    }
+    
+    
+    /**
+     Add the preview of the next slide in a given container. In a deck with stacks, it can also preview the next column.
+     */
+    private func setupNextSlidesView(in container: NSView, padding: CGFloat? = nil, verticalPadding: CGFloat? = nil, horizontalPadding: CGFloat? = nil, topPadding: CGFloat? = nil, bottomPadding: CGFloat? = nil, leftPadding: CGFloat? = nil, rightPadding: CGFloat? = nil) {
+        let nextSlides = NextSlidesView(frame: .zero)
+        nextSlides.translatesAutoresizingMaskIntoConstraints = false
+        nextSlides.nextSlideView.page.setDocument(DocumentController.document)
+        nextSlides.nextColumnSlideView.page.setDocument(DocumentController.document)
+        container.addSubview(nextSlides)
+        container.addConstraints([
+            NSLayoutConstraint(item: nextSlides, attribute: .left, relatedBy: .equal, toItem: container, attribute: .left, multiplier: 1.0, constant: (leftPadding ?? horizontalPadding ?? padding ?? self.padding)),
+            NSLayoutConstraint(item: container, attribute: .right, relatedBy: .equal, toItem: nextSlides, attribute: .right, multiplier: 1.0, constant: (rightPadding ?? horizontalPadding ?? padding ?? self.padding)),
+            NSLayoutConstraint(item: nextSlides, attribute: .top, relatedBy: .equal, toItem: container, attribute: .top, multiplier: 1.0, constant: (topPadding ?? verticalPadding ?? padding ?? self.padding)),
+            NSLayoutConstraint(item: container, attribute: .bottom, relatedBy: .equal, toItem: nextSlides, attribute: .bottom, multiplier: 1.0, constant: (bottomPadding ?? verticalPadding ?? padding ?? self.padding))])
+        
+        nextSlidesView = nextSlides
+        nextSlideView = nextSlides.nextSlideView
+        nextColumnSlideView = nextSlides.nextColumnSlideView
     }
     
     
@@ -317,6 +339,9 @@ extension SlideArrangementView {
             guard let nextSlideView = self.nextSlideView else { return }
             let canvasView = setupCanvasView(on: nextSlideView, allowsDrawing: allowsDrawing)
             nextCanvasView = canvasView
+            if let nextColumnSlideView = self.nextColumnSlideView {
+                nextColumnCanvasView = setupCanvasView(on: nextColumnSlideView, allowsDrawing: allowsDrawing)
+            }
         default:
             return
         }

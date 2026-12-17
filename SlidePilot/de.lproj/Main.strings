@@ -402,3 +402,6 @@
 
 /* Class = "NSMenuItem"; title = "Show Navigator"; ObjectID = "zx2-Yz-Rxn"; */
 "zx2-Yz-Rxn.title" = "Navigator anzeigen";
+
+/* Class = "NSMenuItem"; title = "Go to Slide…"; ObjectID = "GtS-l1-dEx"; */
+"GtS-l1-dEx.title" = "Gehe zu Folie …";
